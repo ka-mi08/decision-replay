@@ -1,0 +1,82 @@
+{
+  "checkedAt": "2026-12-17T12:36:45.748Z",
+  "period": [
+    "2026-03-05",
+    "2026-03-11"
+  ],
+  "disclosures": [
+    {
+      "name": "2024 年报",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-02-25/1222627630.PDF#page=6",
+      "keys": [
+        "营业收入",
+        "4,186,794,650.06"
+      ],
+      "sha256": "fdd7e5488064d06eb93f5b1253e6cfe3384bb257e7720a3d7100f431fc28d4d9",
+      "matchOnSameLine": true,
+      "matchesApp": true,
+      "ok": true
+    },
+    {
+      "name": "2025 三季报",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-10-23/1224724978.PDF#page=2",
+      "keys": [
+        "营业收入",
+        "3,260,860,919.93",
+        "39.67%",
+        "56.72%"
+      ],
+      "sha256": "df6a41b8876fa19da21446c7e183e5905c219220f1481f177069b2931b73f214",
+      "matchOnSameLine": true,
+      "matchesApp": true,
+      "ok": true
+    },
+    {
+      "name": "2025 年报",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-10/1225002186.PDF#page=17",
+      "keys": [
+        "营业收入合计",
+        "6,028,985,966.48",
+        "44.00%"
+      ],
+      "sha256": "5f0ac7f8c84a7e53dcd681d4b2bd3392f1164f76e45853d5d3e49d20d0a88722",
+      "matchOnSameLine": true,
+      "matchesApp": true,
+      "ok": true
+    }
+  ],
+  "markets": [
+    {
+      "symbol": "300033.SZ",
+      "urls": [
+        "https://q.stock.sohu.com/hisHq?code=cn_300033&start=20260305&end=20260311&stat=1&order=A&period=d&rt=json",
+        "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300033,day,2026-03-05,2026-03-11,10,"
+      ],
+      "fields": [
+        "hq[][0,2]",
+        "day[][0,2]"
+      ],
+      "appClosesChecked": 5,
+      "appDailyRangesChecked": 2,
+      "identicalCloses": 5,
+      "returnPct": 1.0867,
+      "ok": true
+    },
+    {
+      "symbol": "000300.SH",
+      "urls": [
+        "https://q.stock.sohu.com/hisHq?code=zs_000300&start=20260305&end=20260311&stat=1&order=A&period=d&rt=json",
+        "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000300,day,2026-03-05,2026-03-11,10,"
+      ],
+      "fields": [
+        "hq[][0,2]",
+        "day[][0,2]"
+      ],
+      "appClosesChecked": 5,
+      "identicalCloses": 5,
+      "returnPct": 0.9454,
+      "ok": true
+    }
+  ],
+  "passed": true
+}

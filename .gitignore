@@ -1,0 +1,12 @@
+.env*
+!.env.example
+node_modules/
+test-results/
+playwright-report/
+.DS_Store
+.vercel
+.wrangler
+*.log
+*.zip
+*.mp4
+dist/

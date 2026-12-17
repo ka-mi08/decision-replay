@@ -1,0 +1,71 @@
+{
+  "time": "2026-12-17T12:32:39.959Z",
+  "timezone": "UTC",
+  "fuyaoKeyUsed": false,
+  "iFinDKeyUsed": false,
+  "results": [
+    {
+      "url": "https://fuyao.aicubes.cn/api/a-share/prices/historical?thscode=300033.SZ&interval=1d&start=1772640000000&end=1773244799000&adjust=none",
+      "action": "GET",
+      "http": 200,
+      "code": 2003,
+      "reason": "Missing X-api-key",
+      "status": "auth_blocked",
+      "ms": 174
+    },
+    {
+      "url": "https://fuyao.aicubes.cn/api/a-share-index/prices/historical?thscode=000300.SH&interval=1d&start=1772640000000&end=1773244799000",
+      "action": "GET",
+      "http": 200,
+      "code": 2003,
+      "reason": "Missing X-api-key",
+      "status": "auth_blocked",
+      "ms": 50
+    },
+    {
+      "url": "https://fuyao.aicubes.cn/api/a-share/calendar/trading-days?start_date=20260305&end_date=20260311",
+      "action": "GET",
+      "http": 200,
+      "code": 2003,
+      "reason": "Missing X-api-key",
+      "status": "auth_blocked",
+      "ms": 45
+    },
+    {
+      "url": "https://fuyao.aicubes.cn/api/news/notice/list?thscode=300033.SZ&ctime=0&limit=3&classify=all",
+      "action": "GET",
+      "http": 200,
+      "code": 2003,
+      "reason": "Missing X-api-key",
+      "status": "auth_blocked",
+      "ms": 47
+    },
+    {
+      "url": "https://fuyao.aicubes.cn/api/news/stock/timeline-list?thscode=300033.SZ&offset=first&size=3",
+      "action": "GET",
+      "http": 200,
+      "code": 2003,
+      "reason": "Missing X-api-key",
+      "status": "auth_blocked",
+      "ms": 56
+    },
+    {
+      "url": "https://api-mcp.51ifind.com:8643/ds-mcp-servers/hexin-ifind-ds-news-mcp",
+      "action": "initialize",
+      "http": 401,
+      "code": -32001,
+      "reason": "Gateway authentication failed",
+      "status": "auth_blocked",
+      "ms": 136
+    },
+    {
+      "url": "https://api-mcp.51ifind.com:8643/ds-mcp-servers/hexin-ifind-ds-stock-mcp",
+      "action": "initialize",
+      "http": 401,
+      "code": -32001,
+      "reason": "Gateway authentication failed",
+      "status": "auth_blocked",
+      "ms": 44
+    }
+  ]
+}
