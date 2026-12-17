@@ -6,7 +6,7 @@ import { annualReport } from '../site/data/after.mjs'
 
 validateFixture(baseReport, interimReport, annualReport)
 const text = (path) => readFile(path, 'utf8')
-const [{ outputFiles }, template, css, logo] = await Promise.all([
+const [{ outputFiles }, template, css, marketCss, logo] = await Promise.all([
   build({
     entryPoints: ['site/app.mjs'],
     bundle: true,
@@ -20,6 +20,7 @@ const [{ outputFiles }, template, css, logo] = await Promise.all([
   }),
   text('site/index.html'),
   text('site/styles.css'),
+  text('site/market-chart.css'),
   readFile('site/logo.svg'),
 ])
 const tag = 'data:image/svg+xml;base64,' + logo.toString('base64')
@@ -29,6 +30,7 @@ const html = template
     `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">`,
   )
   .replaceAll('./logo.svg', tag)
+  .replace('<link rel="stylesheet" href="./market-chart.css">', () => '<style>' + marketCss + '</style>')
   .replace('<a href="./" class="brand">', '<a href="" class="brand">')
   .replace('<link rel="stylesheet" href="./styles.css">', () => '<style>' + css + '</style>')
   .replace(

@@ -100,30 +100,14 @@ const heading = (
 ) => `<div class="page-heading"><div><h1>${title}</h1><p class="desc">${desc}</p></div>
   ${button('home', icon('back') + ' 返回示例')}</div>`
 
-const localStyles = `<style>
-  .manual .panel{display:flex;flex-direction:column;gap:14px;min-width:0;overflow-wrap:anywhere}
-  .manual .panel>h2:not(:first-child){margin-top:10px}
-  .manual .panel>button{align-self:flex-start}
-  .manual .panel>button.primary{align-self:stretch}
-  .manual .panel p{margin:0;line-height:1.65}
-  .manual .panel .field{display:flex;flex-direction:column;min-width:0;gap:6px}
-  .manual .panel .row{flex-wrap:wrap;gap:12px}
-  .manual .row .field{flex:1 1 130px}
-  .manual .field :is(input,select,textarea){width:100%;min-width:0;max-width:100%}
-  .manual .field textarea{resize:vertical;line-height:1.6}
-  .manual #manual-tip,.manual #manual-recall:not(:empty){padding:12px 14px;background:#edf6f6;border-radius:10px;color:#215657}
-  .manual #manual-error{color:#903820}
-  .manual :is(#manual-recall,#manual-error,#manual-status):empty{display:none}
-</style>`
-
 export function startManual(root, { onHome, onSave, recall }) {
   let version = 1
   const get = (id) => root.querySelector('#manual-' + id)
   const setPage = (html) => {
-    root.innerHTML = localStyles + `<div class="manual">${html}</div>`
+    root.innerHTML = `<div class="manual">${html}</div>`
     get('home').onclick = onHome
     root.focus({ preventScroll: true })
-    root.scrollIntoView({ block: 'start' })
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
   const previous = (topic) => {
     const rows = recall(topic)

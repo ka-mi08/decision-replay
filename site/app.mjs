@@ -1,3 +1,4 @@
+import { mountMarketChart } from './lib/market-chart.mjs'
 import { suggest } from './lib/local-ai.mjs'
 import { analyze, reflect } from './lib/coach.mjs'
 import { before, lockVersion, validate, review, scopeMismatch } from './lib/review.mjs'
@@ -46,7 +47,6 @@ const active = () => (stage === 'report' ? versions[index] : d)
 const data = () => (stage === 'report' ? results[index] : null)
 const context = () => before(active().day)
 const reminder = '浏览器存储不可用，清单仅在本次会话有效。'
-const labelDay = (x) => '2026.03.' + x.slice(-2)
 const tally = () => {
   $('#count').textContent = mem.all().length
 }
@@ -67,12 +67,24 @@ function modal(title, content) {
   dialog.scrollTop = 0
 }
 const vTag = (v) => (v.retrospective ? '事后对照' : origins[v.origin])
+function progress(current) {
+  const labels = ['还原决策', '核验结果', '保存问题']
+  return labels
+    .map((label, i) => {
+      const done = i < current
+      const text =
+        i === 2 && stage === 'report' && !done
+          ? `<button type="button" class="jump" data-act="to-lesson">${label}</button>`
+          : label
+      return `<li class="${i === current ? 'current' : done ? 'complete' : ''}" ${i === current ? 'aria-current="step"' : ''}><b>${done ? icon('check') : i + 1}</b>${text}</li>`
+    })
+    .join('')
+}
 function heading(done) {
   return `<div class="page-heading">
-   <div><div class="title-line"><h1>同花顺</h1><span class="ticker">300033.SZ</span><span class="label">历史样例</span>${done ? `<span class="label version">V${index + 1} · ${vTag(active())}</span>` : ''}</div>
-   <p class="desc">${done ? '已锁定 ' + labelDay(active().day) + ' 的模拟决策。分开看经营假设和交易表现。' : '先还原决策时可见的信息，再核对后来的变化。'}</p></div>
-   <div class="r-actions">${versions.length ? `<button data-act="versions" class="plain">${icon('history')} 版本记录 (${versions.length})</button>` : ''}
-   ${done ? cta('revise', '修改假设', 'pen', 'outlined') : `<span class="endnote">${icon('calendar')} 复盘至 2026.03.11 收盘</span>`}</div>
+   <div class="subject"><div class="title-line"><h1>同花顺</h1><span class="ticker">300033.SZ</span><span class="label">历史样例</span>${done ? `<span class="label version">V${index + 1} · ${vTag(active())}</span>` : ''}</div>
+   <div class="range">${icon('calendar')}<span id="start-day">${date(active().day)} 14:30</span>${icon('arrow')}<span>2026.03.11 收盘</span></div></div>
+   <ol class="steps" aria-label="复盘进度">${progress(done ? 1 : 0)}</ol>
    </div>`
 }
 
@@ -80,33 +92,34 @@ function edit(move = true) {
   stage = 'edit'
   main.innerHTML =
     heading(false) +
-    `<div class="grid">
+    `<div class="grid workspace">
    <div class="panel entry">
-    <div class="row"><h2>${icon('pen')} 还原决策</h2><button class="plain mini" data-act="reset">${icon('undo')} 重填样例</button></div>
+    <div class="row"><h2>${icon('note')} ${versions.length ? '调整假设' : '还原决策'}</h2><div class="controls">${versions.length ? `<button data-act="versions" class="plain mini">${icon('history')} 版本记录 (${versions.length})</button>` : ''}<button class="plain mini" data-act="reset">${icon('undo')} 重填样例</button></div></div>
     <form id="input" novalidate>
       <div class="fields"><label class="field when">模拟买入时间
-        <select id="day">${options({ '2026-03-06': '03 月 06 日　14:30', '2026-03-09': '03 月 09 日　14:30' }, d.day)}</select></label>
+        <select id="day">${options({ '2026-03-06': '03月06日 14:30', '2026-03-09': '03月09日 14:30' }, d.day)}</select></label>
       <label class="field">成交价（元）<input id="price" type="number" min="0.01" step="0.01" value="${d.price > 0 ? d.price.toFixed(2) : ''}"></label>
       <label class="field">数量（股）<input id="shares" type="number" min="1" step="1" value="${Number.isInteger(d.shares) ? d.shares : ''}"></label></div>
       <div class="row reason-label"><label for="reason">当时的投资理由</label><select id="origin" aria-label="理由来源" class="select-mini">${options(origins, d.origin)}</select></div>
       <textarea id="reason" maxlength="420" rows="3" placeholder="写下当时的判断和依据，避免带入事后结果" ${d.origin === 'missing' ? 'disabled' : ''}>${esc(d.reason)}</textarea>
       <div class="ai-box"><div class="row"><strong>${icon('spark')} AI 核查问题</strong><button type="button" data-act="model" class="plain mini">识别依据 ${icon('info')}</button></div><p id="prompt"></p><div id="safety"></div></div>
       <div class="checks"><label class="field">核查主题<select id="topic">${options(tags, d.topic)}</select></label>
-        <label id="bound" class="field">2025 全年营收同比至少增长<span class="percent"><input aria-label="增长门槛" id="threshold" type="number" min="0" max="100" step="1" placeholder="待确认" value="${d.threshold ?? ''}"><b>%</b></span></label>
+        <div id="bound" class="field"><label for="threshold">2025 全年营收同比至少增长</label><div class="percent"><button type="button" data-act="nudge" data-delta="-1" aria-label="降低一个百分点">${icon('minus')}</button><span><input aria-label="增长门槛" id="threshold" type="number" min="0" max="100" step="1" placeholder="待确认" value="${d.threshold ?? ''}"><b>%</b></span><button type="button" data-act="nudge" data-delta="1" aria-label="提高一个百分点">${icon('plus')}</button></div></div>
       </div>
       <p id="hint" class="desc"></p>
+      <div class="mobile-audit"><span id="mobile-need"></span><button type="button" class="plain mini" data-act="inspect-pre">查看当时资料 ${icon('chev')}</button></div>
       <div id="recalled"></div>
       <div id="error" role="alert"></div>
       <button type="submit" id="reveal" class="primary wide">${icon('lock')} ${versions.length ? '锁定对照版本' : '锁定假设'}，查看结果 ${icon('arrow')}</button>
     </form>
    </div>
    <aside>
-    <div id="goal" class="ink"></div>
+    <div id="goal" class="ink" aria-live="polite"></div>
     <div class="panel timeline"><div class="row">${step('当时可见的信息', 'clock')}<button class="plain mini" data-act="sources">查看来源 ${icon('chev')}</button></div>
-      <div id="timeline"></div><div class="locked">${icon('lock')} 后续行情与公告已隐藏</div>
+      <div id="timeline"></div><div class="locked">${icon('lock')} 锁定假设后，查看后续行情与公告</div>
     </div>
    </aside></div>
-   <div class="below">${icon('info')} 成交记录为模拟数据，价格和财报来自公开历史资料。<button data-act="manual" class="plain">复盘其他交易 ${icon('arrow')}</button></div>`
+   <div class="below"><span>${icon('info')} 交易为模拟记录，行情与财报来自公开历史资料。</span><button data-act="manual" class="plain">复盘其他交易 ${icon('arrow')}</button></div>`
   const form = $('#input')
   form.addEventListener('submit', (e) => {
     e.preventDefault()
@@ -158,6 +171,11 @@ function update(changed) {
     threshold,
   }
   const pre = before(d.day)
+  $('#start-day').textContent = date(d.day) + ' 14:30'
+  for (const btn of document.querySelectorAll('[data-act="nudge"]')) {
+    const next = threshold + Number(btn.dataset.delta)
+    btn.disabled = !Number.isInteger(threshold) || next < 0 || next > 100
+  }
   $('#bound').hidden = !canCheck
   $('#bound').parentNode.classList.toggle('single', !canCheck)
   $('#prompt').textContent = mismatch ? '请选择与判断对应的标的。' : ai.question
@@ -179,6 +197,8 @@ function update(changed) {
             : ai.hint
   $('#timeline').innerHTML = timeline(pre, d)
   $('#goal').innerHTML = goal(pre, Number.isInteger(threshold) ? threshold : null)
+  const value = $('#goal .big')?.textContent
+  $('#mobile-need').textContent = value ? '第四季度还需 ' + value : '可回看当时的公开信息'
   $('#reveal').disabled = ai.blocked || mismatch
   $('#error').innerHTML = ''
   showRecall()
@@ -239,11 +259,13 @@ function showReport(move = true) {
     `
   <section class="ink summary">
     <div class="recap"><small>${icon('target')} ${original ? '假设核验' : '对照核验'}　/　${tags[v.topic]}</small>
-    <h2 id="headline">${esc(coach.reflection)}</h2><p>${available ? `全年营收同比增长 <strong>${num(r.growth)}%</strong>，${r.achieved ? '达到' : '未达到'}你设定的 ${v.threshold}% 门槛。${src('C')}` : '证据或口径不足，无法判定该假设。'}</p></div>
+    <h2 id="headline">${esc(coach.reflection)}</h2><p>${available ? `全年营收同比增长 <strong>${num(r.growth)}%</strong>，${r.achieved ? '达到' : '未达到'} ${v.threshold}% <span class="keep">门槛。${src('C')}</span>` : '证据或口径不足，无法判定该假设。'}</p></div>
     <div class="stat"><small>模拟账面盈亏</small><b>${signed(r.paper)}</b><span>${r.profit == null ? '暂无可用价格' : signed(r.profit, 2, ' 元')}</span></div>
     <div class="stat"><small>相对沪深 300</small><b>${signed(r.spread, 2, '')}</b><span>${r.spread == null ? '无法比较' : '个百分点'}</span></div>
   </section>
-  <div class="row verifyline"><span>${icon('lock')} ${v.retrospective ? '事后记录 · 无法代替当时的原始判断' : '当时理由与核查门槛已锁定'}${!original ? ' · 初版门槛 ' + (initial.threshold != null ? initial.threshold + '%' : '未设定') : ''}</span>
+  <div class="row verifyline">
+    <div class="controls"><button data-act="versions" class="plain mini">${icon('history')} 版本记录 (${versions.length})</button>${cta('revise', '修改假设', 'pen', 'plain mini')}</div>
+    <span>${icon('lock')} ${v.retrospective ? '事后记录 · 无法代替当时的原始判断' : '当时理由与核查门槛已锁定'}${!original ? ' · 初版门槛 ' + (initial.threshold != null ? initial.threshold + '%' : '未设定') : ''}</span>
     <label>${icon('tune')} 演示数据状态<select id="fault" class="select-mini" aria-label="演示数据状态">${options(faults, fault)}</select></label></div>
   ${r.warnings.map(warning).join('')}
   ${cameFrom != null && v.threshold != null && cameFrom !== v.threshold ? warning('原话写的是 ' + cameFrom + '%，本次手动设为 ' + v.threshold + '%。对照结果不改变原始记录。') : ''}
@@ -252,11 +274,11 @@ function showReport(move = true) {
       <section class="panel">
         <div class="row">${step('假设与证据', 'file')}<button data-act="sources" class="plain mini">查看来源 ${icon('chev')}</button></div>
         <blockquote><small>${origins[v.origin]} · ${date(v.day)} 14:30</small><p>${esc(v.reason.trim() || '没有留下当时理由')}</p></blockquote>
-        ${available ? `<div class="pair"><span>第四季度所需营收 ${src('A')} ${src('B')}<b>${yi(r.need)} <small>亿元</small></b></span><span>第四季度实际营收 ${src('C')}<b>${yi(r.actual)} <small>亿元</small></b></span></div><div class="row"><p>较目标${r.gap < 0 ? '少' : r.gap > 0 ? '多' : '相差'}约 ${num(Math.abs(r.gap) / 1e4)} 万元</p><button class="plain mini" data-act="formula">查看算式 ${icon('chev')}</button></div>` : '<p class="desc">暂不核验增长门槛。可以查看现有材料，补充可核对的假设。</p>'}
+        ${available ? `<div class="pair"><span>第四季度所需营收 ${src('A')} ${src('B')}<b>${yi(r.need)} <small>亿元</small></b></span><span>第四季度实际营收 ${src('C')} ${src('B')}<b>${yi(r.actual)} <small>亿元</small></b></span></div><div class="row delta"><p>较目标${r.gap < 0 ? '少' : r.gap > 0 ? '多' : '相差'}约 ${num(Math.abs(r.gap) / 1e4)} 万元</p><button class="plain mini" data-act="formula">查看算式 ${icon('chev')}</button></div>` : '<p class="desc">暂不核验增长门槛。可以查看现有材料，补充可核对的假设。</p>'}
       </section>
       <section class="panel">${step('同期市场表现', 'bars')}${performance(r, v)}
       ${r.paper == null ? '' : `<p class="price-note">模拟买入 ${num(v.price)} 元 × ${num(v.shares, 0)} 股，期末 ${num(r.bars.at(-1).stock)} 元。账面盈亏从模拟成交价起算，不含税费与分红。${src('D')}</p>`}</section>
-      <section class="panel timeline">${step('事件时间线', 'clock')}${timeline(pre, v, r)}</section>
+      <section class="panel contrast"><h2>${icon('layers')} 做一次对照</h2><p class="desc">${available ? '只改动增长门槛，比较两次的核验结果和账面盈亏。' : '带着现有证据重新整理一条可以核验的理由。'}初版保留在版本记录中。</p><div class="actions">${cta('revise', '修改假设', 'pen', 'outlined')}${cta('next', '再记一笔', 'arrow', 'plain')}</div></section>
     </div>
     <aside class="stack">
       <section class="panel insights"><div class="row">${step('AI 复盘笔记', 'spark')}<small>本地分析</small></div>
@@ -269,9 +291,13 @@ function showReport(move = true) {
        <button class="primary wide" data-act="save">${icon('save')} 保存到我的清单</button>
        <p class="desc">${mem.persistent ? '仅在本机保存。含具体数字或结果的问题不自动提醒。' : reminder}</p>
       </section>
-      <section class="panel"><h2>${icon('layers')} 做一次对照</h2><p class="desc">${available ? '只修改增长门槛，看看假设核验与盈亏会如何变化。' : '带着现有证据重新整理一条可以核验的理由。'}原版本会保留在本页。</p><div class="actions">${cta('revise', '修改假设', 'pen', 'outlined')}${cta('next', '再记一笔', 'arrow', 'plain')}</div></section>
+      <section class="panel timeline">${step('事件时间线', 'clock')}${timeline(pre, v, r)}</section>
     </aside>
   </div>`
+  mountMarketChart(main)
+  $('#lesson').addEventListener('focus', () => {
+    if (!$('[data-act="save"]').classList.contains('saved-now')) $('.steps').innerHTML = progress(2)
+  })
   $('#fault').onchange = async (e) => {
     const token = ++epoch
     const nextFault = e.target.value
@@ -286,6 +312,15 @@ function showReport(move = true) {
   if (move) resetFocus()
 }
 
+function refreshSaved() {
+  const saved = $('[data-act="save"].saved-now')
+  if (
+    saved &&
+    !mem.all().some((x) => x.topic === active().topic && x.question === $('#lesson').value.trim())
+  ) {
+    $('#lesson').oninput()
+  }
+}
 function listing() {
   const rows = mem.all()
   modal(
@@ -323,6 +358,7 @@ function formulas() {
     `<div class="methods">
  <h3>第四季度所需营收</h3><p>上年全年营收 ×（1 + 增长门槛）− 当年前三季度营收。以披露的元值计算，最后换算成亿元。</p>
  ${v.threshold != null ? `<code>${num(p.base)} × (1 + ${v.threshold}%) − ${num(p.ytd)}</code>` : ''}
+ <p>前三季目标完成度 = 前三季度累计营收 ÷ 全年目标营收。全年目标营收按上年全年营收乘以（1 + 增长门槛）计算。</p>
  <p>2024 年报 ${src('A')} 和 2025 年三季报 ${src('B')} 在决策前已公开。三季报取年初至报告期末列，不取单季增速。</p>
  ${r?.achieved != null ? `<h3>全年增速与第四季度实际营收</h3><p>全年增速 = 2025 年全年营收 ${src('C')} ÷ 上年全年营收 ${src('A')} − 1。实际第四季度营收 = 全年营收 ${src('C')} − 前三季度累计营收 ${src('B')}。按未舍入数据比较是否达到门槛。</p>` : ''}
  ${r?.paper != null ? `<h3>模拟账面盈亏</h3><p>期末收盘价 ${src('D')} ÷ 构造成交价 − 1。金额为每股差价乘股数，未计分红、税费。买入价没有通过分钟行情验证。</p><code>(${num(r.bars.at(-1).stock)} − ${num(v.price)}) × ${v.shares} = ${num(r.profit)} 元</code>` : ''}
@@ -347,9 +383,7 @@ function saveQuestion(input) {
   const count = mem.all().length
   const item = mem.save(input)
   tally()
-  toast(
-    mem.persistent ? (count === mem.all().length ? '清单中已有这条问题' : '已保存到本机清单') : reminder,
-  )
+  toast(mem.persistent ? (count === mem.all().length ? '清单中已有这条问题' : '已保存到本机清单') : reminder)
   return { ...item, persistent: mem.persistent }
 }
 async function manual() {
@@ -375,6 +409,16 @@ document.addEventListener('click', (e) => {
   const { act, id } = button.dataset
   const close = () => dialog.close()
   switch (act) {
+    case 'to-lesson':
+      $('#lesson').focus({ preventScroll: true })
+      $('.insights').scrollIntoView({ block: 'center' })
+      break
+    case 'nudge':
+      if (stage === 'edit' && !$('#bound').hidden && !button.disabled) {
+        $('#threshold').valueAsNumber += Number(button.dataset.delta)
+        update('threshold')
+      }
+      break
     case 'close':
       close()
       break
@@ -404,6 +448,7 @@ document.addEventListener('click', (e) => {
       mem.remove(id)
       tally()
       listing()
+      if (stage === 'report') refreshSaved()
       showRecall()
       toast('已从清单移除')
       break
@@ -417,11 +462,13 @@ document.addEventListener('click', (e) => {
       mem.clear()
       tally()
       listing()
+      if (stage === 'report') refreshSaved()
       showRecall()
       break
     case 'formula':
       formulas()
       break
+    case 'inspect-pre':
     case 'sources':
       modal('证据与来源', evidence(data()?.sources ?? context().sources, id))
       if (id) document.getElementById('ref-' + id)?.scrollIntoView({ block: 'nearest' })
@@ -478,7 +525,13 @@ document.addEventListener('click', (e) => {
         saveQuestion({ topic: v.topic, version: v.version, question: $('#lesson').value })
         $('#saveError').textContent = mem.persistent ? '' : reminder
         button.innerHTML = icon('check') + ' 已保存到清单'
-        $('#lesson').oninput = () => (button.innerHTML = icon('save') + ' 保存到我的清单')
+        button.classList.add('saved-now')
+        $('.steps').innerHTML = progress(3)
+        $('#lesson').oninput = () => {
+          button.classList.remove('saved-now')
+          $('.steps').innerHTML = progress(2)
+          button.innerHTML = icon('save') + ' 保存到我的清单'
+        }
       } catch (err) {
         $('#saveError').innerHTML = warning(err.message)
       }
@@ -491,14 +544,14 @@ dialog.addEventListener('close', () => {
 dialog.addEventListener('click', (e) => {
   if (e.target === dialog && e.target.getBoundingClientRect().width && e.target === e.currentTarget) {
     const r = dialog.getBoundingClientRect()
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-      dialog.close()
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close()
   }
 })
 $('#work').onclick = () => (stage === 'manual' ? (versions.length ? showReport() : edit()) : resetFocus())
 document.querySelectorAll('[data-icon]').forEach((i) => (i.outerHTML = icon(i.dataset.icon)))
 window.addEventListener('storage', () => {
   tally()
+  if (stage === 'report') refreshSaved()
   showRecall()
 })
 tally()

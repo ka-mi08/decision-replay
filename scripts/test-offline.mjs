@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test'
 const file = process.argv[2] || 'dist/回到当时.html'
 const browser = await chromium.launch()
 try {
-  for (const width of [1440, 900, 390, 340]) {
+  for (const width of [1440, 1280, 1024, 900, 860, 850, 768, 700, 412, 390, 340, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, offline: true, locale: 'zh-CN' })
     const errors = [],
       remote = []
@@ -27,12 +27,22 @@ try {
       assert.ok((await page.locator(s).innerText()).includes(part), s + ' expected ' + part)
     await page.goto(pathToFileURL(file).href)
     await has('#goal', '28.10')
+    assert.match(await page.locator('.meter').getAttribute('aria-label'), /53\.7%/)
+    await click('[data-delta="1"]')
+    assert.match(await page.locator('.meter').getAttribute('aria-label'), /53\.3%/)
+    await click('[data-delta="-1"]')
+    assert.equal(await page.locator('#threshold').inputValue(), '45')
     assert.doesNotMatch(await page.locator('body').innerText(), /44\.00%|27\.68|1\.45%|324\.64/)
     await fit()
     await click('#reveal')
     await has('#headline', '未达标')
     await has('.summary', '+1.45%')
     await fit()
+    await page.locator('.mc-canvas').press('Home')
+    await has('.mc-active .mc-tip', '321.15')
+    await fit()
+    await click('[data-act=to-lesson]')
+    assert.equal(await page.locator('#lesson').evaluate((el) => el === document.activeElement), true)
     await click('[data-act=save]')
     await has('#count', '1')
     await click('[data-act=revise]')
@@ -69,7 +79,7 @@ try {
     assert.deepEqual(remote, [])
     console.log(
       width +
-        'px OK · 初始隔离、揭晓、对照、缺失、刷新召回、手动复盘、无横向溢出，无 HTTP(S) 请求或脚本错误',
+        'px OK · 初始隔离、目标刻度、揭晓、行情提示、保存跳转、对照、缺失、刷新召回、手动复盘、无横向溢出，无 HTTP(S) 请求或脚本错误',
     )
     await page.close()
   }

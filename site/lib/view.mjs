@@ -1,4 +1,11 @@
 const glyph = {
+  dashboard: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  minus: 'M5 12h14',
+  trend: 'M3 18l6-6 4 4 8-10M15 6h6v6',
+  pivot: 'M3 8h16l-4-4M21 16H5l4 4',
+  eye: 'M2 12Q6 5 12 5t10 7q-4 7-10 7T2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  flag: 'M5 21V4q3-2 7 0t7 0v10q-3 2-7 0t-7 0',
+  note: 'M13 5H6q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-7M10 12l9-9 3 3-9 9-4 1z',
   book: 'M12 6C8 3 5 4 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3 0-6-1-10 2v14',
   plus: 'M12 4v16M4 12h16',
   shield: 'M12 2l8 3v6q0 7-8 11Q4 18 4 11V5z M8 12l3 3 5-6',
