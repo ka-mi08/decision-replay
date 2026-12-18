@@ -1,0 +1,22 @@
+GitHub Pages 公开资源核验
+浏览器以外的无凭证 HTTPS 请求，核对响应状态、模块类型及 SHA-256。
+https://ka-mi08.github.io/decision-replay/
+2026-12-18T17:37:11+08:00
+
+app.mjs  200 text/javascript; charset=utf-8  0a208a3bb94aae8d659371b8eb0be8d9cf1320aeed3a5f1b9fcf4943d782c450
+data/after.mjs  200 text/javascript; charset=utf-8  4ad693725ad776effd6860c1ed4b477c8693404cb3087aedef88be19f0bdf9fd
+data/before.mjs  200 text/javascript; charset=utf-8  8bef6cb9631eae82988ba726b10b0f02576c6ff61bd1ef07ec648b91b529ca47
+index.html  200 text/html; charset=utf-8  61ec029774f6c04c43b8ab7605dfede32b061faf6f6f376b1198cc6c6c54aeba
+lib/coach.mjs  200 text/javascript; charset=utf-8  81f318e8fbf2f757b300b78c162f6da7470258533a182a5e426d6fa01e121e0a
+lib/figures.mjs  200 text/javascript; charset=utf-8  8fe41629f333bc5b1fc85dc1f2be997468ddc1e6ac58da2a4b46b016a3fdc611
+lib/local-ai.mjs  200 text/javascript; charset=utf-8  b5599452f7d3adc19bd60ec96679f8e930f6d9aab8c54cf3df311d3f04a9c9ae
+lib/manual.mjs  200 text/javascript; charset=utf-8  a0310e49c03e62145904dd67c6df4bdca8b2c870aae8c629f63eaa9e3f5f51f4
+lib/market-chart.mjs  200 text/javascript; charset=utf-8  aa581f3174d962a1641a4f63f9d48cb61c3cb08dd4fa174ec8fc3ae46b297fe9
+lib/memory.mjs  200 text/javascript; charset=utf-8  87ce4f6d5d41ec96117d20f137b4e378bc900708aa20c4426d40891b0e6bb931
+lib/replay.mjs  200 text/javascript; charset=utf-8  1f13bec782a82473693979a0204a16fb11f8435e038354a54ff5017309c3cd29
+lib/review.mjs  200 text/javascript; charset=utf-8  afe21d39e04e8b4e42f8b79c02e72adbd15107fd6e321dab100e55fb2242fd28
+lib/view.mjs  200 text/javascript; charset=utf-8  ace288367b10845b6c681961b0907ddd70a2e00d3a84495d673460f81acbd3f7
+logo.svg  200 image/svg+xml  a72094d0f2826f4a8d3512483a244ea27c0e6a1b09bb55ae94492a39e7e50581
+market-chart.css  200 text/css; charset=utf-8  ac24ad4d726c587739a2850ec878333e873f9f6fa97d593f7d12bf69d35ffbda
+styles.css  200 text/css; charset=utf-8  ef611636cd8db9716db477a9225a5267b86c559b134359cd25145a2e70510de4
+16/16 文件与 site/ 逐字节一致
