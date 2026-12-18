@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>回到当时 · 投资决策复盘</title>
+  <meta name="description" content="从当时已有的证据出发，分别核验投资假设与交易结果，给下一次判断留一条问题。">
+  <meta name="theme-color" content="#d7242b"><meta name="referrer" content="no-referrer">
+  <link rel="icon" href="./logo.svg"><link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./market-chart.css">
+</head>
+<body>
+  <header><div class="frame head">
+    <a href="./" class="brand"><img src="./logo.svg" width="35" height="35" alt="">回到当时</a>
+    <nav aria-label="主导航"><button id="work" class="active" aria-current="page"><i data-icon="dashboard"></i>决策复盘</button>
+      <button id="list" data-act="list"><i data-icon="save"></i>我的清单<span id="count">0</span></button></nav>
+    <div class="head-actions"><button class="plain" data-act="about" title="数据与方法" aria-label="数据与方法"><i data-icon="book"></i><span>数据与方法</span></button>
+    <button data-act="new" class="primary"><i data-icon="plus"></i>新建复盘</button></div>
+  </div></header>
+  <main id="main" class="frame" tabindex="-1"><p>正在载入本地证据库…</p></main>
+  <footer class="frame"><span><i data-icon="shield"></i>仅用于历史复盘，不提供投资建议</span><button data-act="about" class="plain">数据边界与隐私</button></footer>
+  <dialog id="dialog" aria-labelledby="modal-title"><div id="modal"></div></dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <noscript>请启用 JavaScript 以运行本地分析。</noscript>
+  <script src="./app.mjs" type="module"></script>
+</body>
+</html>
