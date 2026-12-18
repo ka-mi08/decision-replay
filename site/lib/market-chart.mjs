@@ -1,4 +1,4 @@
-import { esc, icon, num, signed, src } from './view.mjs'
+import { esc, icon, marketMove, num, signed, src } from './view.mjs'
 
 let chartId = 0
 const positive = (value) => Number.isFinite(value) && value > 0
@@ -24,7 +24,7 @@ function scale(values) {
 function legend(line) {
   return `<div class="mc-key mc-${line.key}">
     <span class="mc-name"><i aria-hidden="true"></i>${line.title}${src(line.ref)}</span>
-    <strong>${signed(line.last)}</strong>
+    <strong data-move="${marketMove(line.last)}">${signed(line.last)}</strong>
   </div>`
 }
 
@@ -59,7 +59,7 @@ function plot(rows, lines) {
       const values = lines
         .map(
           (line) =>
-            `<span class="mc-read mc-${line.key}"><span>${line.title}</span><span>${num(row[line.key])} ${line.unit}</span><b>${signed(line.changes[i])}</b></span>`,
+            `<span class="mc-read mc-${line.key}"><span>${line.title}</span><span>${num(row[line.key])} ${line.unit}</span><b data-move="${marketMove(line.changes[i])}">${signed(line.changes[i])}</b></span>`,
         )
         .join('')
       // On small screens the readout can span the full plot. Keep it in the
@@ -76,9 +76,9 @@ function plot(rows, lines) {
       ${labels}
       <svg class="chart" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
         <defs><linearGradient id="${fillId}" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stop-color="#4b55de" stop-opacity=".17"/>
-          <stop offset="56%" stop-color="#4b55de" stop-opacity=".075"/>
-          <stop offset="100%" stop-color="#4b55de" stop-opacity=".008"/>
+          <stop offset="0%" stop-color="var(--mc-stock)" stop-opacity=".17"/>
+          <stop offset="56%" stop-color="var(--mc-stock)" stop-opacity=".075"/>
+          <stop offset="100%" stop-color="var(--mc-stock)" stop-opacity=".008"/>
         </linearGradient></defs>
         ${grid}
         <polygon points="0,100 ${paths[0]} 100,100" fill="url(#${fillId})"/>

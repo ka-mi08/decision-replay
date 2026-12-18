@@ -495,3 +495,24 @@ test('流程指示与清单状态同步，可从结果页直接前往问题编�
   await expect(current).toContainText('保存问题')
   await expect(action(page, 'save')).toContainText('保存到我的清单')
 })
+
+test('红白主题区分盈利、亏损、持平和数据过期', async ({ page }) => {
+  await open(page)
+  await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(215, 36, 43)')
+  const stat = page.locator('.stat').first()
+  for (const [price, move, color] of [
+    ['320.00', 'up', 'rgb(215, 31, 40)'],
+    ['325.00', 'down', 'rgb(0, 130, 76)'],
+    ['324.64', 'flat', 'rgb(76, 78, 83)'],
+  ]) {
+    await page.locator('#price').fill(price)
+    await reveal(page)
+    await expect(stat).toHaveAttribute('data-move', move)
+    await expect(stat.locator('b')).toHaveCSS('color', color)
+    if (move !== 'flat') await action(page, 'revise').click()
+  }
+  await page.locator('#fault').selectOption('stale')
+  await expect(stat).toHaveAttribute('data-move', 'unavailable')
+  await expect(stat.locator('b')).toHaveCSS('color', 'rgb(32, 33, 36)')
+  await expect(stat.locator('b')).toHaveText('暂无')
+})

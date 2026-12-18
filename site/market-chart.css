@@ -1,9 +1,9 @@
 .market-view {
-  --mc-stock: #4b55de;
-  --mc-index: #d98635;
-  --mc-text: #17203a;
-  --mc-muted: #606b81;
-  --mc-rule: #e2e6f0;
+  --mc-stock: var(--brand);
+  --mc-index: var(--gold);
+  --mc-text: var(--ink);
+  --mc-muted: var(--smoke);
+  --mc-rule: var(--line);
   --mc-digits: var(--digits, 'Helvetica Neue', Arial, sans-serif);
   container-type: inline-size;
   min-width: 0;
@@ -57,7 +57,10 @@
 .market-view .mc-key strong {
   font: 600 17px/1.25 var(--mc-digits);
   letter-spacing: -0.02em;
-  color: var(--mc-text);
+  color: var(--value-color, var(--mc-text));
+}
+.market-view .mc-read b {
+  color: var(--value-color, var(--mc-text));
 }
 .market-view .mc-canvas {
   display: block;
@@ -95,7 +98,7 @@
   stroke-dasharray: 3 4;
 }
 .market-view .mc-baseline {
-  stroke: #c4cbda;
+  stroke: #c9c9cb;
 }
 .market-view .chart polyline {
   stroke-width: 2.4px;
@@ -150,7 +153,7 @@
   content: '';
   position: absolute;
   inset: 0 auto 0 var(--mc-position);
-  border-left: 1px dashed #8f9dbc;
+  border-left: 1px dashed #969799;
 }
 .market-view .mc-active .mc-x {
   color: var(--mc-stock);
@@ -159,12 +162,12 @@
 .market-view .mc-active .mc-dot {
   background: var(--mc-series);
   border-color: white;
-  box-shadow: 0 0 0 3px #4b55de25;
+  box-shadow: 0 0 0 3px #dd252825;
   width: 10px;
   height: 10px;
 }
 .market-view .mc-active .mc-dot.mc-index {
-  box-shadow: 0 0 0 3px #d9863525;
+  box-shadow: 0 0 0 3px #ae741225;
 }
 .market-view .mc-tip {
   display: none;
@@ -181,8 +184,8 @@
   background: #fff;
   border: 1px solid var(--mc-rule);
   box-shadow:
-    0 4px 9px -3px #19234816,
-    0 12px 28px -8px #19234820;
+    0 4px 9px -3px #20202016,
+    0 12px 28px -8px #20202020;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -262,7 +265,7 @@
   text-align: right;
 }
 .market-view th {
-  background: #f7f8fc;
+  background: #f8f8f8;
   color: var(--mc-muted);
   font-weight: 500;
 }
@@ -270,7 +273,7 @@
   text-align: left;
 }
 .market-view tbody tr:hover {
-  background: #f6f7ff;
+  background: #fff6f6;
 }
 @container (max-width: 395px) {
   .market-view .mc-legend {

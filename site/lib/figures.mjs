@@ -7,7 +7,7 @@ function progressMeter(portion) {
   const start = -126
   const arc = 252
   const ticks = Array.from({ length: 73 }, (_, i) => {
-    const fill = i / 72 <= portion / 100 ? '#ffffff' : '#ffffff4d'
+    const fill = i / 72 <= portion / 100 ? 'var(--brand)' : '#ecd9d2'
     return `<line x1="100" y1="12" x2="100" y2="${i % 6 ? 26 : 31}" stroke="${fill}" stroke-width="${i % 6 ? 2.5 : 3.1}" stroke-linecap="round" transform="rotate(${start + (arc * i) / 72} 100 100)"/>`
   })
   return `<svg class="meter" viewBox="0 0 200 163" role="img" aria-label="前三季营收已完成全年目标的 ${num(portion, 1)}%">
@@ -15,8 +15,8 @@ function progressMeter(portion) {
     <circle cx="100" cy="100" r="63" class="track" pathLength="100" stroke-dasharray="70 30" transform="rotate(144 100 100)"/>
     ${ticks.join('')}
     <g transform="rotate(${start + (arc * portion) / 100} 100 100)">
-      <rect x="97" y="7" width="6" height="25" rx="3" fill="#a6f2ff"/>
-      <path d="M95 38h10l-5 7z" fill="#a6f2ff"/>
+      <rect x="97" y="7" width="6" height="25" rx="3" fill="#f48b25"/>
+      <path d="M95 38h10l-5 7z" fill="#f48b25"/>
     </g>
     <text x="100" y="101" text-anchor="middle" class="meter-value">${num(portion, 1)}<tspan font-size="18">%</tspan></text>
     <text x="100" y="124" text-anchor="middle" class="meter-caption">目标完成度</text>

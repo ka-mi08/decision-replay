@@ -9,6 +9,7 @@ import {
   num,
   yi,
   signed,
+  marketMove,
   date,
   tags,
   origins,
@@ -260,8 +261,8 @@ function showReport(move = true) {
   <section class="ink summary">
     <div class="recap"><small>${icon('target')} ${original ? '假设核验' : '对照核验'}　/　${tags[v.topic]}</small>
     <h2 id="headline">${esc(coach.reflection)}</h2><p>${available ? `全年营收同比增长 <strong>${num(r.growth)}%</strong>，${r.achieved ? '达到' : '未达到'} ${v.threshold}% <span class="keep">门槛。${src('C')}</span>` : '证据或口径不足，无法判定该假设。'}</p></div>
-    <div class="stat"><small>模拟账面盈亏</small><b>${signed(r.paper)}</b><span>${r.profit == null ? '暂无可用价格' : signed(r.profit, 2, ' 元')}</span></div>
-    <div class="stat"><small>相对沪深 300</small><b>${signed(r.spread, 2, '')}</b><span>${r.spread == null ? '无法比较' : '个百分点'}</span></div>
+    <div class="stat" data-move="${marketMove(r.paper)}"><small>模拟账面盈亏</small><b>${signed(r.paper)}</b><span class="${r.profit == null ? '' : 'amount'}">${r.profit == null ? '暂无可用价格' : signed(r.profit, 2, ' 元')}</span></div>
+    <div class="stat" data-move="${marketMove(r.spread)}"><small>相对沪深 300</small><b>${signed(r.spread, 2, '')}</b><span>${r.spread == null ? '无法比较' : '个百分点'}</span></div>
   </section>
   <div class="row verifyline">
     <div class="controls"><button data-act="versions" class="plain mini">${icon('history')} 版本记录 (${versions.length})</button>${cta('revise', '修改假设', 'pen', 'plain mini')}</div>

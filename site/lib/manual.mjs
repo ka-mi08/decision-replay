@@ -1,5 +1,5 @@
 import { analyze } from './coach.mjs'
-import { esc, icon, num, options, signed, step, tags } from './view.mjs'
+import { esc, icon, marketMove, num, options, signed, step, tags } from './view.mjs'
 
 const prompts = {
   revenue: '预期的收入增速对应哪个报告期？能否找到相同口径的原文核对？',
@@ -237,7 +237,7 @@ export function startManual(root, { onHome, onSave, recall }) {
     const message =
       a.pct === null
         ? '<p>期末收盘价缺失，无法计算账面变化。</p>'
-        : `<h3>账面变化 ${signed(a.pct)}　${signed(a.profit, 2, ' 元')}</h3>
+        : `<h3>账面变化 <span data-move="${marketMove(a.pct)}">${signed(a.pct)}　${signed(a.profit, 2, ' 元')}</span></h3>
       <p>收盘价 ${num(a.close)} 元 / 股 · ${esc(a.closeSource)}</p>
       <p class="desc">变化率按收盘价除以买入价后减一，金额按两者之差乘以股数。未计税费、分红与除权。</p>`
     target.innerHTML = `${step(esc(a.end) + ' · 收盘时', 'bars')}

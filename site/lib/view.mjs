@@ -44,6 +44,12 @@ export const num = (value, p = 2) =>
   Number.isFinite(value)
     ? value.toLocaleString('zh-CN', { minimumFractionDigits: p, maximumFractionDigits: p })
     : '—'
+// Use the displayed precision to keep a rounded zero visually neutral.
+export function marketMove(value) {
+  if (!Number.isFinite(value)) return 'unavailable'
+  if (Number(Math.abs(value).toFixed(2)) === 0) return 'flat'
+  return value > 0 ? 'up' : 'down'
+}
 export const signed = (v, p = 2, suffix = '%') =>
   Number.isFinite(v) ? (v > 0 ? '+' : '') + num(v, p) + suffix : '暂无'
 export const yi = (v) => (Number.isFinite(v) ? num(v / 1e8) : '—')
