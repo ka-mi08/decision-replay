@@ -1,8 +1,10 @@
 # 回到当时 · 投资决策复盘与学习
 
+[**在线体验**](https://ka-mi08.github.io/decision-replay/)　·　[**GitHub 源码仓库**](https://github.com/ka-mi08/decision-replay)　·　[AI 使用与验证](docs/AI使用与验证.md)　·　[测试说明](docs/测试说明.md)
+
 **一笔交易有了浮盈，当初的判断就成立了吗？** 这个单笔决策复盘工具先还原当时可查的材料，再把经营假设、账面变化和行为反思分开。适合有交易记录，却常在复盘时用盈亏替代原始判断的个人投资者。
 
-本地交付版 1.2.0 · 中文 · 仅使用浏览器内的轻量文本分类模型。无需账号、API 密钥或外部模型服务。
+红白版 1.2.0 · 中文 · 仅使用浏览器内的轻量文本分类模型。无需账号、API 密钥或外部模型服务。
 
 ## 1.2 红白版
 
@@ -12,9 +14,11 @@
 
 ## 体验方式
 
-- 解压本地包后，用现代桌面浏览器打开随包的 **回到当时.html**。断网也能完成分析，主动点击原始公告或行情链接时才需要联网。
+- **在线**　打开 [https://ka-mi08.github.io/decision-replay/](https://ka-mi08.github.io/decision-replay/)，直接使用预填的历史样例，点击“锁定假设，查看结果”。页面无需登录。复盘文本在浏览器内处理，请只输入匿名记录。
+- **源码**　访问 [https://github.com/ka-mi08/decision-replay](https://github.com/ka-mi08/decision-replay)，可直接浏览或克隆默认分支 `main`。
+- **离线**　解压提交包后，用现代桌面浏览器打开随包的 **回到当时.html**。断网也能完成分析，主动点击原始公告或行情链接时才需要联网。
 - 若使用源码，可在此目录执行 `node scripts/serve.mjs`，浏览器访问 [本机页面](http://127.0.0.1:4173/)。服务仅监听本机。直接打开 `site/index.html` 可能触发浏览器对本地模块的限制，单文件版已解决这一问题。
-- 此版本未公开托管。仓库为本地 Git，随附可克隆的 Git bundle 和可直接浏览的源文件。浏览器版本未包含实时查询功能。
+- 网页使用固定的公开历史资料与模拟交易，不提供实时查询。提交包另附 Git bundle、源码快照和带字幕的操作演示。
 
 ## 用 90 秒检验产品
 
@@ -64,7 +68,7 @@ npm run build
 npm run test:offline
 ```
 
-`npm start` 等同于 `node scripts/serve.mjs`。可选环境变量 `PORT` 修改本地端口，`TEST_URL` 指定现成测试地址。构建产物是 `dist/回到当时.html`。如需自行托管，静态根目录只选 `site/`，服务器需要把 .mjs 按 JavaScript 提供。整个源码目录不应作为网站根目录。
+`npm start` 等同于 `node scripts/serve.mjs`。可选环境变量 `PORT` 修改本地端口，`TEST_URL` 指定现成测试地址。构建产物是 `dist/回到当时.html`。如需自行托管，静态根目录只选 `site/`，服务器需要把 .mjs 按 JavaScript 提供。整个源码目录不应作为网站根目录。线上版本由 GitHub Pages 托管，发布分支 `codex/pages` 的根目录对应 `main` 的 `site/`，另含 `.nojekyll`。
 
 网络核验脚本与产品运行相互独立。执行 `npm run verify:public` 需联网并安装 Poppler 的 pdftotext，用于复核财报和两组行情。执行 `npm run verify:providers` 默认无凭证，本次实际退出码为 2，代表未获业务结果。仅在明确获得授权时才可通过命令行环境提供 `FUYAO_API_KEY` 或 `IFIND_MCP_KEY` 并额外指定 `--with-keys`，不写入前端或版本库。
 
